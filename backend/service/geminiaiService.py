@@ -1,7 +1,9 @@
 from google import genai
 from core.config import settings
 client=genai.Client(api_key=settings.gemini_apikey)
-async def generateResponse(data):
+from datetime import datetime, timezone
+# async def generateResponse(data,payload,db):
+async def generateResponse(data, db, payload):
     try:
         prompt = f"""
         Your answer will be given in the mentioned Language: {data.language}

@@ -13,11 +13,8 @@ router = APIRouter(
 
 # STANDARD ANSWER
 @router.post("/ai")
-async def ai(
-    data: AIModel,
-    payload: dict = Depends(validateToken)
-):
-    return await geminiai.generateResponse(data)
+async def ai(data: AIModel, request: Request,payload: dict = Depends(validateToken)):
+    return await geminiai.generateResponse(data, request.app.state.db, payload)
 
 
 # STREAMING ANSWER
@@ -56,6 +53,6 @@ async def tokenize(data: AIModel, payload: dict = Depends(validateToken)):
 
 from fastapi import Request
 @router.get("/tokenEconomics")
-async def tokenEconomics(data: AIModel, payload: dict = Depends(validateToken)):
+async def tokenEconomics(data: AIModel, request: Request, payload: dict = Depends(validateToken)):
     return await geminiai.getTokenEconomics(request.app.state.db, payload)
 
