@@ -53,3 +53,9 @@ async def analyzeVideo(data: videoModel, payload: dict = Depends(validateToken))
 @router.post("/tokenize")
 async def tokenize(data: AIModel, payload: dict = Depends(validateToken)):
     return await geminiai.analyzeTokenization(data)
+
+from fastapi import Request
+@router.get("/tokenEconomics")
+async def tokenEconomics(data: AIModel, payload: dict = Depends(validateToken)):
+    return await geminiai.getTokenEconomics(request.app.state.db, payload)
+

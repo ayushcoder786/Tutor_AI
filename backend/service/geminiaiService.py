@@ -12,6 +12,35 @@ async def generateResponse(data):
             model=settings.gemini_model,
             contents=prompt
         )
+
+        usage = response.usage_metadata
+
+        inputTokens = usage.prompt_token_count
+        outputTokens = usage.candidates_token_count
+        totalTokens = usage.total_token_count
+
+        tokenEconomics = await calculateTokenEconomics(inputTokens, outputTokens, totalTokens);
+        analyzeToken = await analyzeTokenization(data)
+
+        economicsData={
+            "userid": payload["userid"],
+            "model": settings.gemini_model,
+            "query": data.query,
+            "language": data.language,
+            "tokeneconomics": tokenEconomics,
+            "analyzeToken": analyzeToken,
+            "createdat": datetime.now(timezone.utc)
+        }
+
+        tokeneconomics_collection = db["tokeneconomics"]
+
+        #Delete existing history from DB
+        await tokeneconomics_collection.delete_one(
+            {"userid": payload["userid"]})
+
+        #Insert into DB
+        await tokeneconomics_collection.insert_one(economicsData)
+
         return {"status": True, "response": response.text} 
     except Exception as e:
         return {"status": False, "message": str(e)}
@@ -126,5 +155,40 @@ async def analyzeTokenization(data):
             "query_text": data.query,
             "results": results
         }  
+    except Exception as e:
+        return {"status": False, "message": str(e)}
+
+async def calculateTokenEconomics(inputToken, outputToken, totalToken):
+    inputCost = (inputToken * settings.input_price_per_million) / 1000000
+    outputCost = (outputToken * settings.output_price_per_million) / 1000000
+    totalCost = inputCost + outputCost
+
+    contextWindow = settings.context_window
+    contextUtilization = ((totalToken / contextWindow) * 100 if contextWindow>0 else None)
+
+    return {
+        "usage":{
+            "input_tokens": inputToken,
+            "output_tokens": outputToken,
+            "total_tokens": totalToken
+        },
+        "cost":{
+            "input_cost": round(inputCost, 8),
+            "output_cost": round(outputCost, 8),
+            "total_cost": round(totalCost, 8),
+            "currency": "USD",
+            "pricing_configured": (settings.input_price_per_million>0 and settings.output_price_per_million>0)
+        },
+        "context":{
+            "context_window": contextWindow,
+            "utilization_percentage": round(contextUtilization, 2) 
+        }
+    }
+
+async def analyzeTokenEconomics(db,payload):
+    try:
+        tokeneconomics_collection = db["tokeneconomics"]
+        result = await tokeneconomics_collection.find_one({"user_id": payload["user_id"]})
+        return {"status": True, "data": result}
     except Exception as e:
         return {"status": False, "message": str(e)}
