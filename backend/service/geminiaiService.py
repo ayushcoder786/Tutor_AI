@@ -2,28 +2,22 @@ from google import genai
 from core.config import settings
 client=genai.Client(api_key=settings.gemini_apikey)
 from datetime import datetime, timezone
-# async def generateResponse(data,payload,db):
-async def generateResponse(data, db, payload):
+
+async def generateResponse(data,payload,db):
     try:
-        prompt = f"""
-        Your answer will be given in the mentioned Language: {data.language}
-        Question: {data.query}
-        """
-
-        response=await client.aio.models.generate_content(
-            model=settings.gemini_model,
-            contents=prompt
-        )
-
+        prompt = f'''
+        Your answer will be given in the mentioned language: {data.language}      
+        Question: {data.query}  
+        '''        
+        response=await client.aio.models.generate_content(model=settings.gemini_model,contents=prompt)
+        
+        
         usage = response.usage_metadata
-
         inputTokens = usage.prompt_token_count
         outputTokens = usage.candidates_token_count
         totalTokens = usage.total_token_count
-
         tokenEconomics = await calculateTokenEconomics(inputTokens, outputTokens, totalTokens);
         analyzeToken = await analyzeTokenization(data)
-
         economicsData={
             "userid": payload["userid"],
             "model": settings.gemini_model,
@@ -33,7 +27,6 @@ async def generateResponse(data, db, payload):
             "analyzeToken": analyzeToken,
             "createdat": datetime.now(timezone.utc)
         }
-
         tokeneconomics_collection = db["tokeneconomics"]
 
         #Delete existing history from DB
@@ -41,8 +34,8 @@ async def generateResponse(data, db, payload):
             {"userid": payload["userid"]})
 
         #Insert into DB
-        await tokeneconomics_collection.insert_one(economicsData)
-
+        await tokeneconomics_collection.insert_one(economicsData)    
+        
         return {"status": True, "response": response.text} 
     except Exception as e:
         return {"status": False, "message": str(e)}
@@ -190,7 +183,15 @@ async def calculateTokenEconomics(inputToken, outputToken, totalToken):
 async def analyzeTokenEconomics(db,payload):
     try:
         tokeneconomics_collection = db["tokeneconomics"]
-        result = await tokeneconomics_collection.find_one({"user_id": payload["user_id"]})
+
+        result = await tokeneconomics_collection.find_one(
+            {"userid": payload["userid"]}
+        )
+
+        if result and "_id" in result:
+            result["_id"] = str(result["_id"])
+
         return {"status": True, "data": result}
+
     except Exception as e:
         return {"status": False, "message": str(e)}

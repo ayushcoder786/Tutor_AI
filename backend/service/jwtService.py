@@ -1,6 +1,9 @@
 from datetime import datetime, timedelta, timezone
 import jwt
 from core.config import settings
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+security = HTTPBearer()
 
 def generateToken(userid, role):
     payload = {
@@ -12,8 +15,9 @@ def generateToken(userid, role):
 
     return jwt.encode(payload, settings.jwt_secretkey, algorithm="HS256")
 
-def validateToken(token):
+def validateToken(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
+        token = credentials.credentials
         payload = jwt.decode(
             token,
             settings.jwt_secretkey,
@@ -22,7 +26,7 @@ def validateToken(token):
         return payload
 
     except jwt.ExpiredSignatureError:
-        return None
+        raise HTTPException(status_code=401, detail="Token expired")
 
     except jwt.InvalidTokenError:
-        return None
+        raise HTTPException(status_code=401, detail="Invalid token")
