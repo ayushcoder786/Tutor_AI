@@ -4,6 +4,7 @@ from controller.init import *
 from database.mongodb import lifespan
 from core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
+from controller.autoregressiveController import router as autoregressiveRouter
 
 app = FastAPI(
     title="TutorAI", 
@@ -23,6 +24,7 @@ app.add_middleware(
 
 app.include_router(AuthRouter)
 app.include_router(GeminiAIRouter)
+app.include_router(autoregressiveRouter)
 
 @app.get("/home")
 async def home():
