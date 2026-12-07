@@ -25,6 +25,7 @@ app.add_middleware(
 app.include_router(AuthRouter)
 app.include_router(GeminiAIRouter)
 app.include_router(autoregressiveRouter)
+app.include_router(TransformerRouter)
 
 @app.get("/home")
 async def home():
