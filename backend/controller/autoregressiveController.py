@@ -15,3 +15,10 @@ async def predict(
     payload: dict = Depends(validateToken)
 ):
     return await autoregressive.analyzeAutoregressive(data)
+
+@router.post("/generateQKV")
+async def generateQKV(
+    data: AutoregressiveModel,
+    payload: dict = Depends(validateToken)
+):
+    return await autoregressive.analyzeSelfAttention(data)
