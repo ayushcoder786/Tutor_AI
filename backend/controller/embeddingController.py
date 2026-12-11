@@ -8,3 +8,14 @@ router = APIRouter(prefix="/embedding", tags=["Embedding"])
 @router.post("/similarity")
 async def similarity(data: VectorModel, payload: dict=Depends(validateToken)):
     return await vector.analyzeSimilarity(data)
+
+@router.post("/savevector")
+async def saveVector(data: VectorStoreModel, request: Request, 
+                payload: dict=Depends(validateToken)):
+    return await vector.storeVector(data, request.app.state.db)
+
+@router.post("/searchvector")
+async def searchVector(data: VectorSearchModel, request: Request,
+                payload: dict=Depends(validateToken)):
+    return await vector.searchVector(data, request.app.state.db)
+
