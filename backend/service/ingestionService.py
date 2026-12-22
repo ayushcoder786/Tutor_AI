@@ -123,8 +123,36 @@ async def storeChunksInChroma(data, db):
     except Exception as e:
         return {"status": False, "message": str(e)}
 
-async def searchInChroma(data):
+async def searchinChroma(data):
     try:
-        #Step 1: Generate vector embedding for the query
+        # Step 1: Generate vector embedding for the query
         model = loadEmbeddingModel()
-        queryEmbedding = model.encode(data
+        queryEmbedding = model.encode(data.query)
+        # Step 2: Search in ChromaDB
+        searchResult = chromaBookCollection.query(
+            query_embeddings=[queryEmbedding.tolist()],
+            n_results=data.topk,
+            include=["metadatas", "documents", "distances"]
+        )
+        # Step 3: Prepare the response
+        results = []
+        for index in range(len(searchResult["ids"][0])):
+            distance = searchResult["distances"][0][index]
+            results.append({
+                "chunkId": searchResult["ids"][0][index],
+                "metadata": searchResult["metadatas"][0][index],
+                "chunkText": searchResult["documents"][0][index],
+                "distance": round(distance, 2)
+            })
+        # Step 4: Return the response
+        return {
+            "status": True,
+            "query": data.query,
+            "results": results
+        }
+    except Exception as e:
+        return {
+            "status": False,
+            "message": str(e)
+        }
+
