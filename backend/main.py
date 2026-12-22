@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from controller.authController import router as AuthRouter
 from controller.init import *
 from database.mongodb import lifespan
+from database.chromadb import chromaBookCollection
 from core.config import settings
 from fastapi.middleware.cors import CORSMiddleware
 from controller.autoregressiveController import router as autoregressiveRouter
@@ -27,6 +28,7 @@ app.include_router(GeminiAIRouter)
 app.include_router(autoregressiveRouter)
 app.include_router(TransformerRouter)
 app.include_router(EmbeddingRouter)
+app.include_router(IngestionRouter)
 
 @app.get("/home")
 async def home():

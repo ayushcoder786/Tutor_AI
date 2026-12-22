@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Request
-from models.embeddingModel import VectorModel
+from models.embeddingModel import VectorModel, VectorStoreModel, VectorSearchModel
 import service.embeddingService as vector
 from service.jwtService import validateToken
 
@@ -19,3 +19,12 @@ async def searchVector(data: VectorSearchModel, request: Request,
                 payload: dict=Depends(validateToken)):
     return await vector.searchVector(data, request.app.state.db)
 
+@router.post("/tfidfsearch")
+async def tfidfSearch(data:VectorSearchModel,request:Request,
+                      payload:dict=Depends(validateToken)):
+    return await vector.tfidfSearch(data, request.app.state.db)
+
+@router.post("/bm25search")
+async def SearchBM25(data: VectorSearchModel,request:Request,
+                      payload:dict=Depends(validateToken)):
+    return await vector.SearchBM25(data, request.app.state.db)

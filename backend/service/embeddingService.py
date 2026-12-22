@@ -125,3 +125,77 @@ async def searchVector(data, db):
 
     except Exception as e:
         return {"status": False, "message": str(e)}
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+async def tfidfSearch(data, db):
+    try:
+
+        vectorizer = TfidfVectorizer()
+        
+        #Books Collection Object
+        books_collection = db["books"]
+
+        #Retrive all books from MongoDB
+        books = await books_collection.find().to_list(length=None)
+
+        #Description list
+        descriptions = [book["description"] for book in books]
+
+        #Sparse Embedding for books based on description
+        booksVector = vectorizer.fit_transform(descriptions)
+
+        #Query Vector (Sparse Emdedding)
+        queryVector = vectorizer.transform([data.query])
+
+        #Calculate Similarity Score
+        similarityScores = cosine_similarity(queryVector, booksVector)[0]
+
+        result = []
+        for index, book in enumerate(books):
+            result.append({
+                "title": book["title"],
+                "description": book["description"],
+                "similarityScore": round(similarityScores[index], 2)
+            })
+
+        result.sort(key=lambda x: x["similarityScore"], reverse=True)
+
+        return{
+            "status": True,
+            "query": data.query,
+            "documentsCompared": len(books),
+            "result": result[:data.top_k]
+        }
+    except Exception as e:
+        return{"status": False, "message": str(e)}
+
+import re
+from rank_bm25 import BM25Okapi
+def tokenize(text):
+    return re.findall(r"\b\w+\b", text.lower())
+async def SearchBM25(data, db):
+    try:
+        books_collection = db["books"]
+        books = await books_collection.find().to_list(length=None)
+        tokenizeBooks = [tokenize(book["description"]) for book in books]
+        bm25 = BM25Okapi(tokenizeBooks)
+        tokenizeQuery = tokenize(data.query)
+        scores = bm25.get_scores(tokenizeQuery)
+        results = []
+        for index, book in enumerate(books):
+            results.append({
+                "title": book["title"],
+                "description": book["description"],
+                "rankingScore": scores[index]
+            })
+        results.sort(key=lambda x: x["rankingScore"], reverse=True)
+        return {
+            "status": True,
+            "query": data.query,
+            "documentsCompared": len(books),
+            "results": results[:data.topK]
+        }
+    except Exception as e:
+        return {"status": False, "message": str(e)}
