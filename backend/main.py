@@ -29,6 +29,7 @@ app.include_router(autoregressiveRouter)
 app.include_router(TransformerRouter)
 app.include_router(EmbeddingRouter)
 app.include_router(IngestionRouter)
+app.include_router(RagRouter)
 
 @app.get("/home")
 async def home():
