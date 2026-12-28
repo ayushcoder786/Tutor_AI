@@ -7,7 +7,7 @@ from pypdf import PdfReader
 
 from functools import lru_cache
 from sentence_transformers import SentenceTransformer
-# from database.chromadb import chromaRagCollection
+from database.chromadb import chromaRagCollection
 
 from google import genai
 from core.config import settings
@@ -138,7 +138,7 @@ async def documentIngestion(data, db):
         if generatedChunks:
             chunkToInsert = [chunk.copy() for chunk in generatedChunks]
             await acachunk_collection.insert_many(chunkToInsert)
-            await storeEmbeddingsInChromaDB(generatedChunks) #Call to store embeddings in ChromaDB
+            storeEmbeddingsInChromaDB(generatedChunks) #Call to store embeddings in ChromaDB
 
         return {
             "status": True,
@@ -198,7 +198,7 @@ async def generateRag(data):
         #Step 2: Search chromaDB
         results = chromaRagCollection.query(
             query_embeddings=[queryEmbeddings],
-            n_results= data.topK,
+            n_results=data.top_k,
             include=["documents", "metadatas", "distances"]
         )
 

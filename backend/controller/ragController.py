@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, Request, UploadFile, Form, File
-from models.ragModel import DocumentModel, RagModel
-from models.ingestionModel import IngestionModel
+from models.ragModel import DocumentModel, IngestionModel, RagModel
 import service.ragService as rag
 from service.jwtService import validateToken
 router = APIRouter(prefix="/rag", tags=["RAG Implementation"])
