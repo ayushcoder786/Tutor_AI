@@ -6,3 +6,5 @@ from .embeddingController import router as EmbeddingRouter
 from .ingestionController import router as IngestionRouter
 from .ragController import router as RagRouter
 from .ollamaController import router as OllamaRouter
+from .promptController import router as PromptRouter
+from .contextController import router as ContextRouter
